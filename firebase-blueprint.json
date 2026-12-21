@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered ServiceBuddy user account keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 20, "pattern": "^\\+?[0-9]{10,15}$" },
+        "role": { "type": "string", "enum": ["owner", "technician", "customer"] },
+        "businessId": { "type": "string", "maxLength": 128 },
+        "fcmToken": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "role", "createdAt"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "Local service business owned by an Owner user.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "services": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerId", "services", "createdAt"]
+    },
+    "Job": {
+      "title": "Job",
+      "description": "Service booking / dispatch ticket shared across customer, owner, and assigned technician.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "customerPhone": { "type": "string", "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 300 },
+        "serviceType": { "type": "string", "maxLength": 80 },
+        "problem": { "type": "string", "maxLength": 1000 },
+        "scheduledAt": { "type": "string", "format": "date-time" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "assigned", "on_the_way", "started", "completed", "cancelled"]
+        },
+        "priority": { "type": "string", "enum": ["normal", "urgent"] },
+        "assignedTechnicianId": { "type": "string", "maxLength": 128 },
+        "estimatedCost": { "type": "number" },
+        "finalAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "partial"] },
+        "paymentMode": { "type": "string", "enum": ["cash", "upi"] },
+        "beforePhotoUrl": { "type": "string", "maxLength": 1024 },
+        "afterPhotoUrl": { "type": "string", "maxLength": 1024 },
+        "partsUsed": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "rating": { "type": "number" },
+        "review": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "businessId",
+        "customerId",
+        "customerName",
+        "customerPhone",
+        "address",
+        "serviceType",
+        "status",
+        "priority",
+        "paymentStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StatusHistory": {
+      "title": "StatusHistory",
+      "description": "Audit trail entry inside jobs/{jobId}/statusHistory.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["pending", "assigned", "on_the_way", "started", "completed", "cancelled"]
+        },
+        "changedBy": { "type": "string", "maxLength": 128 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["status", "changedBy", "timestamp"]
+    },
+    "Technician": {
+      "title": "Technician",
+      "description": "Field technician profile managed by a business owner.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "skills": { "type": "array" },
+        "availability": { "type": "string", "enum": ["available", "busy", "leave"] }
+      },
+      "required": ["businessId", "name", "phone", "skills", "availability"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification record per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 500 },
+        "jobId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "read", "createdAt"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Spare parts inventory per business.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "itemName": { "type": "string", "maxLength": 120 },
+        "quantity": { "type": "number" },
+        "lowStockLimit": { "type": "number" }
+      },
+      "required": ["businessId", "itemName", "quantity", "lowStockLimit"]
+    },
+    "Device": {
+      "title": "Device",
+      "description": "Customer appliance record for service reminders and AMC.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "maxLength": 80 },
+        "lastServiceDate": { "type": "string", "format": "date-time" },
+        "nextServiceDate": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "type"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User accounts and roles (immutable role after creation)."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Service business profiles owned by owner users."
+    },
+    "/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/Job" },
+      "description": "Jobs connecting customers, owners, and assigned technicians."
+    },
+    "/jobs/{jobId}/statusHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/StatusHistory" },
+      "description": "Chronological log of job status changes."
+    },
+    "/technicians/{techId}": {
+      "schema": { "$ref": "#/entities/Technician" },
+      "description": "Owner-managed technician roster with phone auto-linking."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-scoped notifications."
+    },
+    "/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Optional business spare-parts inventory."
+    },
+    "/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/Device" },
+      "description": "Optional customer appliances and AMC reminders."
+    }
+  }
+}

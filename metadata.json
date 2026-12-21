@@ -1,0 +1,6 @@
+{
+  "name": "ServiceBuddy",
+  "description": "Local home service booking, owner dispatch dashboard, and technician job tracker for CoolTech Services, Lucknow.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
